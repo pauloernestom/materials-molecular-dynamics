@@ -30,9 +30,27 @@ RDF uses minimum-image distances and finite-N pair normalization, averaged over 
 Energy drift is a linear slope in eV/atom/ps plus maximum absolute deviation from initial energy per atom. Assess total energy conservation only for NVE, not thermostatted/barostatted ensembles.
 
 ## Validation
-Unit tests use synthetic fixtures, not measured or simulated material properties. Notebooks generate inputs and synthetic analysis by default. A separate CI job installs LAMMPS and executes examples/real_smoke.py: actual 100-step NVE, NVT and NPT production runs after 100-step equilibration, checks trajectory and thermo parsing and finite RDF/MSD, and checks NVE maximum deviation below 0.002 eV/atom. These are short integration checks, not equilibrated production results. Run locally with python examples/real_smoke.py. CI status must be checked before claiming success.
+Unit tests use synthetic fixtures, not measured or simulated material properties. Notebooks generate inputs and synthetic analysis by default. A separate CI job installs LAMMPS and executes examples/real_smoke.py: actual 100-step NVE, NVT and NPT production runs after 100-step equilibration, checks trajectory and thermo parsing and finite RDF/MSD, and checks NVE maximum deviation below 0.002 eV/atom. These are short integration checks, not equilibrated production results. Run locally with python examples/real_smoke.py. CI run #6 passed all three jobs (see verified results below).
 
 ## Limitations
 Monatomic orthogonal periodic boxes only. No perovskite force field, charge interactions, long-range electrostatics, uncertainty estimates or validated transport coefficients. No actual production trajectories are distributed. Generated outputs stay local. VS Code notebooks use the installed Python environment.
 
 Maintainer: Paulo Ernesto Marchezi, PhD. See LICENSE.
+
+## Verified runtime results — 2026-12-11
+
+[GitHub Actions run #6](https://github.com/pauloernestom/materials-molecular-dynamics/actions/runs/48791401858), tested commit `e5ca6746588fb89470a20baf82d25455171561a1`. All three jobs and their logs were inspected.
+
+| Job | Result |
+|---|---|
+| Python 3.10 | 8 passed in 0.25 s; both notebooks executed |
+| Python 3.12 | 8 passed in 0.64 s; both notebooks executed |
+| Actual LAMMPS integration | NVE, NVT and NPT passed; 11 frames each, 256 atoms |
+
+Actual short NVE simulation (100 production steps, 0.1 ps, after 100 NVT equilibration steps; LAMMPS package 20251210+dfsg-1build1):
+
+- Linear total-energy drift: -1.083096590912244e-6 eV/atom/ps.
+- Maximum absolute deviation from initial total energy: 7.812499999704237e-8 eV/atom.
+- Acceptance threshold: 0.002 eV/atom (passed).
+
+These values are from actual LAMMPS job logs, not synthetic fixtures. RDF was finite for all three ensembles; fixed-cell MSD was finite for NVE and NVT. The short integration check does not establish equilibrium, long-term energy conservation, or a physical diffusion coefficient. The synthetic diffusion test is not a material prediction.
